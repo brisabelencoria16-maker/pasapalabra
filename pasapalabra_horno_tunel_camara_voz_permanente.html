@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pasapalabra Horno Túnel</title>
+<style>
+body{margin:0;background:#0b1020;color:#fff;font-family:Arial;text-align:center}
+#game{position:relative;width:700px;height:700px;margin:10px auto}
+video{position:absolute;left:175px;top:175px;width:350px;height:350px;border-radius:50%;object-fit:cover;border:4px solid #fff}
+.letra{position:absolute;width:42px;height:42px;border-radius:50%;background:#1e88e5;display:flex;align-items:center;justify-content:center;font-weight:bold}
+.actual{background:orange}.correcta{background:green}.incorrecta{background:red}
+#pregunta{font-size:20px;margin:10px}
+input{padding:10px;width:320px} button{padding:10px;margin:5px}
+</style>
+</head>
+<body>
+<h1>Pasapalabra - Horno Túnel</h1>
+<div>⏱️ <span id="timer">300</span></div>
+<div id="game"><video id="cam" autoplay muted playsinline></video></div>
+<div id="pregunta"></div>
+<input id="respuesta"><br>
+<button onclick="iniciarVoz()">🎤 Activar voz (una sola vez)</button>
+<button onclick="verificar()">Responder</button>
+<button onclick="pasar()">Pasapalabra</button>
+<div>✅ <span id="a">0</span> | ❌ <span id="e">0</span></div>
+
+<script>
+navigator.mediaDevices.getUserMedia({video:true})
+.then(s=>cam.srcObject=s).catch(()=>alert("Permití el acceso a la cámara"));
+
+const sonidoA=new Audio("sound/acierto.mp3");
+const sonidoE=new Audio("sound/error.mp3");
+const sonidoP=new Audio("sound/pasapalabra.mp3");
+
+const preguntas=[
+["A","Acción que realiza la cinta para mover productos.","avance"],
+["B","Producto de panificación elaborado en horno túnel.","bizcocho"],
+["C","Elemento que transporta productos.","cinta transportadora"],
+["D","Característica de una cocción pareja.","distribucion"],
+["E","Fuente necesaria para funcionar.","energia"],
+["F","Movimiento controlado del aire caliente.","flujo"],
+["G","Producto muy elaborado en hornos túnel.","galletita"],
+["H","Proceso principal del equipo.","horneado"],
+["I","Sector donde se utiliza.","industria"],
+["J","Contiene J. Unión de componentes.","ensamblaje"],
+["K","Contiene K. Unidad absoluta de temperatura.","kelvin"],
+["L","Lugar donde se instala el horno.","linea de produccion"],
+["M","Actividad para conservar funcionamiento.","mantenimiento"],
+["N","Estado para cocción homogénea.","nivel"],
+["Ñ","Contiene Ñ. Acción de proyectar un equipo.","diseño"],
+["O","Tipo de equipo estudiado.","horno"],
+["P","Sistema de trabajo característico.","produccion continua"],
+["Q","Contiene Q. Propiedad a mantener.","calidad"],
+["R","Transferencia de calor por superficies.","radiacion"],
+["S","Sistema de control.","sensores"],
+["T","Nombre del horno.","tunel"],
+["U","Característica de cocción.","uniformidad"],
+["V","Movimiento del aire caliente.","ventilacion"],
+["W","Unidad de potencia.","watt"],
+["X","Operación industrial con tornillo.","extrusion"],
+["Y","Microorganismo usado en masas.","levadura"],
+["Z","Etapa específica de cocción.","zona"]
+];
+
+let i=0,ac=0,er=0;
+const game=document.getElementById("game");
+const r=320,c=350;
+preguntas.forEach((p,n)=>{
+ let a=(2*Math.PI/preguntas.length)*n-Math.PI/2;
+ let d=document.createElement("div");
+ d.className="letra"; d.id="l"+n; d.textContent=p[0];
+ d.style.left=(c+r*Math.cos(a)-21)+"px";
+ d.style.top=(c+r*Math.sin(a)-21)+"px";
+ game.appendChild(d);
+});
+
+function mostrar(){
+document.querySelectorAll(".letra").forEach(x=>x.classList.remove("actual"));
+let el=document.getElementById("l"+i);
+if(el){el.classList.add("actual");}
+pregunta.textContent=preguntas[i][1]; hablar(preguntas[i][1]);
+respuesta.value="";
+}
+
+function verificar(){
+let t=respuesta.value.toLowerCase().trim();
+let el=document.getElementById("l"+i);
+el.classList.remove("actual");
+if(t===preguntas[i][2]){el.classList.add("correcta");ac++;a.textContent=ac;sonidoA.play();}
+else{el.classList.add("incorrecta");er++;e.textContent=er;sonidoE.play();}
+sig();
+}
+function pasar(){try{sonidoP.play()}catch{} sig();}
+function sig(){
+let s=i;
+do{
+i=(i+1)%preguntas.length;
+let el=document.getElementById("l"+i);
+if(!el.classList.contains("correcta")&&!el.classList.contains("incorrecta")){
+function hablar(texto){
+ const u = new SpeechSynthesisUtterance(texto);
+ u.lang="es-AR";
+ speechSynthesis.speak(u);
+}
+
+const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+function iniciarVoz(){
+ if(!SpeechRecognition){
+   alert("Tu navegador no soporta reconocimiento de voz");
+   return;
+ }
+ const rec = new SpeechRecognition();
+ rec.lang="es-AR";
+ rec.start();
+ rec.onresult=(e)=>{
+   respuesta.value=e.results[0][0].transcript;
+   verificar();
+ };
+}
+
+
+mostrar();return;}
+}while(i!==s);
+pregunta.innerHTML="🏆 Juego terminado";
+}
+
+function hablar(texto){
+ const u = new SpeechSynthesisUtterance(texto);
+ u.lang="es-AR";
+ speechSynthesis.speak(u);
+}
+
+const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+function iniciarVoz(){
+ if(!SpeechRecognition){
+   alert("Tu navegador no soporta reconocimiento de voz");
+   return;
+ }
+ const rec = new SpeechRecognition();
+ rec.lang="es-AR";
+ rec.start();
+ rec.onresult=(e)=>{
+   respuesta.value=e.results[0][0].transcript;
+   verificar();
+ };
+}
+
+
+mostrar();
+
+let t=300;
+setInterval(()=>{if(t>0){timer.textContent=--t;}},1000);
+</script>
+</body>
+</html>
